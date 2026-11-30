@@ -270,7 +270,7 @@ export default function SetupScreen({ onStart }: SetupScreenProps) {
                         return (
                           <label
                             key={category.id}
-                            className={`flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                            className={`flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
                               empty ? "cursor-not-allowed" : "cursor-pointer"
                             } ${
                               checked
@@ -278,15 +278,15 @@ export default function SetupScreen({ onStart }: SetupScreenProps) {
                                 : "border-slate-200 dark:border-slate-500 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                             } ${empty ? "opacity-60" : ""}`}
                           >
-                            <span className="flex items-center gap-2">
+                            <span className="flex min-w-0 flex-1 basis-[8.5rem] items-center gap-2">
                               <input
                                 type="checkbox"
                                 checked={checked}
                                 disabled={empty}
                                 onChange={() => toggleCategory(category.id)}
-                                className={`size-4 accent-indigo-600 ${focusRing}`}
+                                className={`size-4 shrink-0 accent-indigo-600 ${focusRing}`}
                               />
-                              {category.name}
+                              <span className="min-w-0 break-words">{category.name}</span>
                             </span>
                             <span className="shrink-0 text-xs tabular-nums text-slate-600 dark:text-slate-300">
                               {empty ? "この難易度では0語" : `${count}語`}
