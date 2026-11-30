@@ -5,6 +5,7 @@ import type { AnsweredRecord, QuizSettings, QuizStats, WordEntry } from "@/lib/t
 import { ALL_WORDS } from "@/lib/words";
 import { filterWords, pickQuizWords } from "@/lib/quiz";
 import { categoryResults, saveHistoryEntry, shouldSaveFinishedSession } from "@/lib/history";
+import { loadWeakWords, recordWeakQuiz } from "@/lib/weakWords";
 import SetupScreen from "./SetupScreen";
 import QuizScreen from "./QuizScreen";
 import ResultScreen from "./ResultScreen";
@@ -16,6 +17,7 @@ interface RunState {
   sourcePool: WordEntry[];
   quizWords: WordEntry[];
   isRetry: boolean;
+  isReview: boolean;
 }
 
 export default function QuizApp() {
@@ -32,12 +34,18 @@ export default function QuizApp() {
     const sourcePool = filterWords(ALL_WORDS, settings.difficulties, settings.categoryIds);
     const quizWords = pickQuizWords(sourcePool, settings.questionCount);
     if (quizWords.length === 0) return;
-    setRun({ settings, sourcePool, quizWords, isRetry: false });
+    setRun({ settings, sourcePool, quizWords, isRetry: false, isReview: false });
     setRunKey((k) => k + 1);
     setScreen("quiz");
   }, []);
 
   const handleFinish = useCallback((stats: QuizStats, history: AnsweredRecord[]) => {
+    if (run) {
+      recordWeakQuiz(
+        history.map((record) => ({ id: record.word.id, outcome: record.outcome })),
+        run.isReview,
+      );
+    }
     if (run && shouldSaveFinishedSession(history.length, run.isRetry)) {
       saveHistoryEntry({
         finishedAt: new Date().toISOString(),
@@ -65,14 +73,38 @@ export default function QuizApp() {
     setScreen("quiz");
   }, [run]);
 
+  const startReview = useCallback(() => {
+    const ids = new Set(loadWeakWords().map((entry) => entry.id));
+    const words = ALL_WORDS.filter((word) => ids.has(word.id));
+    if (words.length === 0) return;
+    const categoryIds = new Set(words.map((word) => word.categoryId));
+    setRun({
+      settings: {
+        difficulties: new Set(["easy", "medium", "hard"]),
+        categoryIds,
+        questionCount: words.length,
+      },
+      sourcePool: words,
+      quizWords: pickQuizWords(words, words.length),
+      isRetry: false,
+      isReview: true,
+    });
+    setRunKey((k) => k + 1);
+    setScreen("quiz");
+  }, []);
+
   const handleRestartSame = useCallback(() => {
     if (!run) return;
+    if (run.isReview) {
+      startReview();
+      return;
+    }
     startWithSettings(run.settings);
-  }, [run, startWithSettings]);
+  }, [run, startReview, startWithSettings]);
 
   return (
     <div className="min-h-full">
-      {screen === "setup" && <SetupScreen onStart={startWithSettings} />}
+      {screen === "setup" && <SetupScreen onStart={startWithSettings} onReview={startReview} />}
       {screen === "quiz" && run && (
         <QuizScreen
           key={runKey}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { CATEGORIES, MAJOR_CATEGORY_ORDER } from "@/lib/categories";
 import { ALL_WORDS } from "@/lib/words";
 import type { Difficulty, QuizSettings } from "@/lib/types";
@@ -10,6 +10,12 @@ import {
   filterWords,
   questionCountForCategory,
 } from "@/lib/quiz";
+import {
+  countKnownWeakWords,
+  parseWeakWords,
+  readWeakWordsSnapshot,
+  subscribeWeakWords,
+} from "@/lib/weakWords";
 import Button, { focusRing } from "./ui/Button";
 import StudyHistory from "./StudyHistory";
 
@@ -17,9 +23,10 @@ const ALL_DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 
 interface SetupScreenProps {
   onStart: (settings: QuizSettings) => void;
+  onReview?: () => void;
 }
 
-export default function SetupScreen({ onStart }: SetupScreenProps) {
+export default function SetupScreen({ onStart, onReview }: SetupScreenProps) {
   const [difficulties, setDifficulties] = useState<Set<Difficulty>>(
     new Set(ALL_DIFFICULTIES)
   );
@@ -27,6 +34,11 @@ export default function SetupScreen({ onStart }: SetupScreenProps) {
     new Set(CATEGORIES.map((c) => c.id))
   );
   const [selectedCount, setSelectedCount] = useState<number>(10);
+  const weakRaw = useSyncExternalStore(subscribeWeakWords, readWeakWordsSnapshot, () => "");
+  const weakCount = useMemo(() => {
+    const known = new Set(ALL_WORDS.map((word) => word.id));
+    return countKnownWeakWords(parseWeakWords(weakRaw), known);
+  }, [weakRaw]);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -312,6 +324,16 @@ export default function SetupScreen({ onStart }: SetupScreenProps) {
 
       {/* 開始ボタンが画面外に出るときは下端へ固定する。収まる高さでは通常の位置のまま */}
       <div className="sticky bottom-0 z-10 -mx-4 mt-8 border-t border-slate-200 dark:border-slate-500 bg-slate-50/95 dark:bg-slate-900/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0">
+        {weakCount > 0 && (
+          <Button
+            variant="secondary"
+            size="lg"
+            className="mb-2 w-full whitespace-normal"
+            onClick={() => onReview?.()}
+          >
+            復習（{weakCount}語）
+          </Button>
+        )}
         <Button
           size="lg"
           disabled={!canStart}
