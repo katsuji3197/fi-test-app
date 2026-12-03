@@ -121,6 +121,25 @@ h3 {
   }
 }
 
+/* 前後ボタンの間に進捗が2行で収まらないときだけ、進捗を下の行へ回す */
+.quiz-nav {
+  container-type: inline-size;
+  container-name: quiz-nav;
+}
+
+@container quiz-nav (max-width: 9.5rem) {
+  .quiz-nav-progress {
+    order: 3;
+    flex: none;
+    flex-basis: 100%;
+    min-width: 100%;
+  }
+
+  .quiz-nav-next {
+    order: 2;
+  }
+}
+
 .question-count-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -161,8 +180,8 @@ h3 {
   border: 2px solid #fff;
   background: #4f46e5;
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.2);
-  /* 20px のつまみを 8px のレールの中央に置く */
-  margin-top: -6px;
+  /* 1.25rem のつまみを 8px のレールの中央に置く。通常サイズでは -6px */
+  margin-top: calc((8px - 1.25rem) / 2);
   cursor: grab;
 }
 
