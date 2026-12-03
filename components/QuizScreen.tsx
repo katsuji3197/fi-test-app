@@ -271,14 +271,14 @@ export default function QuizScreen({
       )}
 
       <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-[5.5rem] flex-1 items-center gap-1">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <div className="quiz-nav flex min-w-[calc(5.5rem+0.25rem)] max-w-full flex-1 flex-wrap items-center gap-x-1 gap-y-1">
             <button
               type="button"
               onClick={() => dispatch({ type: "PREV_QUESTION" })}
               disabled={!canGoPrev}
               aria-label="前の問題を表示"
-              className={navButtonClass}
+              className={`${navButtonClass} order-1`}
             >
               <svg aria-hidden viewBox="0 0 20 20" fill="currentColor" className="size-5">
                 <path
@@ -288,7 +288,7 @@ export default function QuizScreen({
                 />
               </svg>
             </button>
-            <p className="min-w-0 text-center text-sm font-semibold text-slate-700 sm:min-w-[8.5rem] dark:text-slate-200">
+            <p className="quiz-nav-progress order-2 min-w-0 flex-1 text-center text-sm font-semibold text-slate-700 sm:min-w-[8.5rem] dark:text-slate-200">
               第 {state.currentIndex + 1} 問 / 全 {state.words.length} 問
             </p>
             <button
@@ -296,7 +296,7 @@ export default function QuizScreen({
               onClick={() => dispatch({ type: "NAV_NEXT" })}
               disabled={!canGoNext}
               aria-label="次の問題を表示"
-              className={navButtonClass}
+              className={`${navButtonClass} quiz-nav-next order-3`}
             >
               <svg aria-hidden viewBox="0 0 20 20" fill="currentColor" className="size-5">
                 <path

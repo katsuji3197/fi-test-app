@@ -121,13 +121,38 @@ h3 {
   }
 }
 
+/* 前後ボタンの間に進捗が2行で収まらないときだけ、進捗を下の行へ回す */
+.quiz-nav {
+  container-type: inline-size;
+  container-name: quiz-nav;
+}
+
+@container quiz-nav (max-width: 9.5rem) {
+  .quiz-nav-progress {
+    order: 3;
+    flex: none;
+    flex-basis: 100%;
+    min-width: 100%;
+  }
+
+  .quiz-nav-next {
+    order: 2;
+  }
+}
+
 .question-count-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 0.5rem;
+  /* 見えるレールは 8px のまま、当たりだけ 44px にする */
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.question-count-slider::-webkit-slider-runnable-track {
+  height: 8px;
   border-radius: 9999px;
   background: #e2e8f0;
-  cursor: pointer;
 }
 
 .question-count-slider:focus {
@@ -135,6 +160,11 @@ h3 {
 }
 
 .question-count-slider:focus-visible {
+  box-shadow: none;
+}
+
+.question-count-slider:focus-visible::-webkit-slider-runnable-track,
+.question-count-slider:focus-visible::-moz-range-track {
   /* indigo-200 は白地で約 1.4:1 と弱いため、indigo-500 と offset にする */
   box-shadow:
     0 0 0 2px #fff,
@@ -150,6 +180,8 @@ h3 {
   border: 2px solid #fff;
   background: #4f46e5;
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.2);
+  /* 1.25rem のつまみを 8px のレールの中央に置く。通常サイズでは -6px */
+  margin-top: calc((8px - 1.25rem) / 2);
   cursor: grab;
 }
 
@@ -172,18 +204,19 @@ h3 {
 }
 
 .question-count-slider::-moz-range-track {
-  height: 0.5rem;
+  height: 8px;
   border-radius: 9999px;
   background: #e2e8f0;
 }
 
 @media (prefers-color-scheme: dark) {
-  .question-count-slider,
+  .question-count-slider::-webkit-slider-runnable-track,
   .question-count-slider::-moz-range-track {
     background: #334155;
   }
 
-  .question-count-slider:focus-visible {
+  .question-count-slider:focus-visible::-webkit-slider-runnable-track,
+  .question-count-slider:focus-visible::-moz-range-track {
     box-shadow:
       0 0 0 2px #0f172a,
       0 0 0 4px #818cf8;
