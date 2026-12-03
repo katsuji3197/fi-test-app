@@ -213,7 +213,7 @@ export default function QuizScreen({
     state.pendingIncorrectShakeIndex === state.currentIndex &&
     question.outcome === "incorrect";
 
-  const navButtonClass = `flex size-11 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent ${focusRing}`;
+  const navButtonClass = `flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent ${focusRing}`;
 
   return (
     <>
@@ -271,8 +271,8 @@ export default function QuizScreen({
       )}
 
       <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-[5.5rem] flex-1 items-center gap-1">
             <button
               type="button"
               onClick={() => dispatch({ type: "PREV_QUESTION" })}
@@ -311,10 +311,10 @@ export default function QuizScreen({
             ref={abortButtonRef}
             variant="ghost"
             size="md"
-            className="shrink-0 px-2 text-xs"
+            className="min-h-11 shrink-0 px-2 text-xs"
             onClick={() => setConfirmAbort(true)}
           >
-            学習を中断する
+            <span className="min-w-0 break-words">学習を中断する</span>
           </Button>
         </div>
 
