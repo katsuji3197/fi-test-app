@@ -272,7 +272,7 @@ export default function QuizScreen({
 
       <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <div className="quiz-nav flex min-w-[calc(5.5rem+0.25rem)] max-w-full flex-1 flex-wrap items-center gap-x-1 gap-y-1">
+          <div className="quiz-nav flex min-w-[calc(5.5rem+0.25rem)] max-w-full flex-1 flex-wrap items-center justify-center gap-x-1 gap-y-1">
             <button
               type="button"
               onClick={() => dispatch({ type: "PREV_QUESTION" })}

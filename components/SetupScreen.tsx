@@ -120,8 +120,8 @@ export default function SetupScreen({ onStart }: SetupScreenProps) {
         </h1>
       </header>
 
-      <div className="space-y-6">
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-500 bg-white dark:bg-slate-800 p-5 shadow-sm dark:shadow-none">
+      <div className="divide-y divide-slate-200 dark:divide-slate-700">
+        <section className="pb-6">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">出題数</h2>
             <span className="text-sm text-slate-600 tabular-nums dark:text-slate-300">
@@ -188,7 +188,7 @@ export default function SetupScreen({ onStart }: SetupScreenProps) {
           ) : null}
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-[389px]:px-3 dark:border-slate-500 dark:bg-slate-800 dark:shadow-none">
+        <section className="py-6">
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">難易度</h2>
           <div className="mt-4 flex flex-wrap gap-1">
             {ALL_DIFFICULTIES.map((d) => {
@@ -213,7 +213,7 @@ export default function SetupScreen({ onStart }: SetupScreenProps) {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-500 bg-white dark:bg-slate-800 p-5 shadow-sm dark:shadow-none">
+        <section className="pt-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
