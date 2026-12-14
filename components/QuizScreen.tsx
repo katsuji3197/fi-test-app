@@ -290,13 +290,15 @@ export default function QuizScreen({
                 />
               </svg>
             </button>
-            <p className="quiz-nav-progress order-2 min-w-0 flex-1 text-center text-sm font-semibold text-slate-700 sm:min-w-[8.5rem] dark:text-slate-200">
+            <p className="quiz-nav-progress order-2 flex min-w-0 flex-1 flex-wrap items-baseline justify-center gap-x-2 text-center text-sm font-semibold text-slate-700 sm:min-w-[8.5rem] dark:text-slate-200">
               {isReview && (
-                <span className="mr-2 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span className="whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400">
                   復習
                 </span>
               )}
-              第 {state.currentIndex + 1} 問 / 全 {state.words.length} 問
+              <span className="whitespace-nowrap">
+                第 {state.currentIndex + 1} 問 / 全 {state.words.length} 問
+              </span>
             </p>
             <button
               type="button"

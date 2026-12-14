@@ -121,13 +121,13 @@ h3 {
   }
 }
 
-/* 前後ボタンの間に進捗が2行で収まらないときだけ、進捗を下の行へ回す */
+/* 進捗の1行が前後ボタンの間に収まらないときだけ、進捗を下の行へ回す */
 .quiz-nav {
   container-type: inline-size;
   container-name: quiz-nav;
 }
 
-@container quiz-nav (max-width: 9.5rem) {
+@container quiz-nav (max-width: 15rem) {
   .quiz-nav-progress {
     order: 3;
     flex: none;
