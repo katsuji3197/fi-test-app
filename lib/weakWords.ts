@@ -111,6 +111,12 @@ export function applyWeakAnswers(
     .map((id) => ({ id, correctStreak: streaks.get(id) ?? 0 }));
 }
 
+/** 復習のやり直し。残っていなければボタンを出さない */
+export function reviewAgainLabel(remaining: number): string | null {
+  if (remaining <= 0) return null;
+  return `残りの苦手をもう一度（${remaining}語）`;
+}
+
 export function countKnownWeakWords(entries: readonly WeakWord[], knownIds: ReadonlySet<string>): number {
   let count = 0;
   const seen = new Set<string>();

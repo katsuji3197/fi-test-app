@@ -328,10 +328,11 @@ export default function SetupScreen({ onStart, onReview }: SetupScreenProps) {
           <Button
             variant="secondary"
             size="lg"
-            className="mb-2 w-full whitespace-normal"
+            className="mb-2 w-full flex-wrap whitespace-normal"
             onClick={() => onReview?.()}
           >
-            復習（{weakCount}語）
+            <span>復習</span>
+            <span className="whitespace-nowrap">（{weakCount}語）</span>
           </Button>
         )}
         <Button

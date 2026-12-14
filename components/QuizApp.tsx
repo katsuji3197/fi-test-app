@@ -5,7 +5,7 @@ import type { AnsweredRecord, QuizSettings, QuizStats, WordEntry } from "@/lib/t
 import { ALL_WORDS } from "@/lib/words";
 import { filterWords, pickQuizWords } from "@/lib/quiz";
 import { categoryResults, saveHistoryEntry, shouldSaveFinishedSession } from "@/lib/history";
-import { loadWeakWords, recordWeakQuiz } from "@/lib/weakWords";
+import { countKnownWeakWords, loadWeakWords, recordWeakQuiz } from "@/lib/weakWords";
 import SetupScreen from "./SetupScreen";
 import QuizScreen from "./QuizScreen";
 import ResultScreen from "./ResultScreen";
@@ -26,6 +26,8 @@ export default function QuizApp() {
   const [resultData, setResultData] = useState<{
     stats: QuizStats;
     history: AnsweredRecord[];
+    isReview: boolean;
+    remainingWeakCount: number;
   } | null>(null);
   // key を変えて QuizScreen を強制的に再マウントし、内部状態をリセットする
   const [runKey, setRunKey] = useState(0);
@@ -58,7 +60,13 @@ export default function QuizApp() {
         categories: categoryResults(history),
       });
     }
-    setResultData({ stats, history });
+    const knownIds = new Set(ALL_WORDS.map((word) => word.id));
+    setResultData({
+      stats,
+      history,
+      isReview: run?.isReview ?? false,
+      remainingWeakCount: countKnownWeakWords(loadWeakWords(), knownIds),
+    });
     setScreen("result");
   }, [run]);
 
@@ -112,6 +120,7 @@ export default function QuizApp() {
           sourcePool={run.sourcePool}
           onFinish={handleFinish}
           onAbort={handleBackToSetup}
+          isReview={run.isReview}
         />
       )}
       {screen === "result" && resultData && (
@@ -122,6 +131,8 @@ export default function QuizApp() {
           onRetryMistakes={handleRetryMistakes}
           onBackToSetup={handleBackToSetup}
           isRetry={run?.isRetry ?? false}
+          isReview={resultData.isReview}
+          remainingWeakCount={resultData.remainingWeakCount}
         />
       )}
     </div>

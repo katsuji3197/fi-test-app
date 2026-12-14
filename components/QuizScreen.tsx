@@ -18,6 +18,7 @@ interface QuizScreenProps {
   sourcePool: WordEntry[];
   onFinish: (stats: QuizStats, history: AnsweredRecord[]) => void;
   onAbort: () => void;
+  isReview?: boolean;
 }
 
 const ANSWER_MODES = [
@@ -36,6 +37,7 @@ export default function QuizScreen({
   sourcePool,
   onFinish,
   onAbort,
+  isReview = false,
 }: QuizScreenProps) {
   const [state, dispatch] = useReducer(
     quizReducer,
@@ -289,6 +291,11 @@ export default function QuizScreen({
               </svg>
             </button>
             <p className="quiz-nav-progress order-2 min-w-0 flex-1 text-center text-sm font-semibold text-slate-700 sm:min-w-[8.5rem] dark:text-slate-200">
+              {isReview && (
+                <span className="mr-2 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400">
+                  復習
+                </span>
+              )}
               第 {state.currentIndex + 1} 問 / 全 {state.words.length} 問
             </p>
             <button

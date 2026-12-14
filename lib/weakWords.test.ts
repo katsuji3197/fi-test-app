@@ -5,6 +5,7 @@ import {
   applyWeakAnswers,
   countKnownWeakWords,
   parseWeakWords,
+  reviewAgainLabel,
   type WeakWord,
 } from "./weakWords";
 
@@ -60,6 +61,11 @@ describe("applyWeakAnswers", () => {
   it("resets the streak when the word is missed again in review", () => {
     const start: WeakWord[] = [{ id: "net-1", correctStreak: 1 }];
     assert.deepEqual(applyWeakAnswers(start, [wrong], true), [{ id: "net-1", correctStreak: 0 }]);
+  });
+
+  it("hides the review restart when none remain and shows the count otherwise", () => {
+    assert.equal(reviewAgainLabel(0), null);
+    assert.equal(reviewAgainLabel(2), "残りの苦手をもう一度（2語）");
   });
 
   it("counts only words that still exist", () => {
