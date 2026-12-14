@@ -2,14 +2,15 @@
 
 import type { AnsweredRecord, QuizStats, WordEntry } from "@/lib/types";
 import { getCategoryById } from "@/lib/categories";
+import { reviewAgainLabel } from "@/lib/weakWords";
 import StatsBar from "./StatsBar";
 import Button from "./ui/Button";
 
 function resultMessage(accuracy: number, mistakeCount: number): string {
   if (mistakeCount === 0) return "全問正解です。";
   if (accuracy >= 80) return "よくできました。間違えた問題だけ、もう一度。";
-  if (accuracy >= 50) return "半分は押さえられています。復習リストを見返しましょう。";
-  return "復習リストから、間違えた用語を固めましょう。";
+  if (accuracy >= 50) return "半分は押さえられています。今回間違えた問題を見返しましょう。";
+  return "今回間違えた問題から、用語を固めましょう。";
 }
 
 interface ResultScreenProps {
@@ -19,6 +20,8 @@ interface ResultScreenProps {
   onRetryMistakes: (words: WordEntry[]) => void;
   onBackToSetup: () => void;
   isRetry?: boolean;
+  isReview?: boolean;
+  remainingWeakCount?: number;
 }
 
 const OUTCOME_LABEL: Record<AnsweredRecord["outcome"], string> = {
@@ -40,12 +43,18 @@ export default function ResultScreen({
   onRetryMistakes,
   onBackToSetup,
   isRetry = false,
+  isReview = false,
+  remainingWeakCount = 0,
 }: ResultScreenProps) {
   const total = history.length;
   const totalCorrect = stats.correctFree + stats.correctChoice;
   const accuracy = total > 0 ? Math.round((totalCorrect / total) * 100) : 0;
   const reviewItems = history.filter((h) => h.outcome !== "correct");
-  const againLabel = isRetry ? "最初の条件で新しく出題" : "同じ条件でもう一度";
+  const againLabel = isReview
+    ? reviewAgainLabel(remainingWeakCount)
+    : isRetry
+      ? "最初の条件で新しく出題"
+      : "同じ条件でもう一度";
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
@@ -74,7 +83,7 @@ export default function ResultScreen({
       {reviewItems.length > 0 && (
         <div className="mt-6">
           <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-100">
-            復習リスト（不正解・ギブアップした問題）
+            今回間違えた問題（不正解・ギブアップ）
           </h2>
           <ul className="space-y-3">
             {reviewItems.map((item, index) => {
@@ -116,20 +125,36 @@ export default function ResultScreen({
         {reviewItems.length > 0 ? (
           <Button
             size="lg"
-            className="w-full"
+            className="w-full flex-wrap whitespace-normal"
             onClick={() => onRetryMistakes(reviewItems.map((item) => item.word))}
           >
             間違えた{reviewItems.length}問だけ解き直す
           </Button>
         ) : (
-          <Button size="lg" className="w-full" onClick={onRestartSame}>
-            {againLabel}
-          </Button>
+          againLabel && (
+            <Button size="lg" className="w-full flex-wrap whitespace-normal" onClick={onRestartSame}>
+              {isReview ? (
+                <>
+                  <span>残りの苦手をもう一度</span>
+                  <span className="whitespace-nowrap">（{remainingWeakCount}語）</span>
+                </>
+              ) : (
+                againLabel
+              )}
+            </Button>
+          )
         )}
         <div className="flex flex-col gap-3 sm:flex-row">
-          {reviewItems.length > 0 && (
-            <Button variant="secondary" size="lg" className="w-full flex-1" onClick={onRestartSame}>
-              {againLabel}
+          {reviewItems.length > 0 && againLabel && (
+            <Button variant="secondary" size="lg" className="w-full flex-1 flex-wrap whitespace-normal" onClick={onRestartSame}>
+              {isReview ? (
+                <>
+                  <span>残りの苦手をもう一度</span>
+                  <span className="whitespace-nowrap">（{remainingWeakCount}語）</span>
+                </>
+              ) : (
+                againLabel
+              )}
             </Button>
           )}
           <Button variant="secondary" size="lg" className="w-full flex-1" onClick={onBackToSetup}>
