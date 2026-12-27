@@ -3,6 +3,8 @@ export async function resolve(specifier, context, nextResolve) {
     (specifier.startsWith("./") || specifier.startsWith("../")) &&
     !specifier.endsWith(".ts") &&
     !specifier.endsWith(".js") &&
+    !specifier.endsWith(".mjs") &&
+    !specifier.endsWith(".cjs") &&
     !specifier.endsWith(".json")
   ) {
     return nextResolve(`${specifier}.ts`, context);
